@@ -1,0 +1,29 @@
+RewriteEngine On
+
+# Don't rewrite if the request is for a real file
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Don't rewrite if the request is for a real directory
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Only rewrite requests that don't match real files/directories to index.php
+# BUT: Don't rewrite PHP files - they should be accessible directly
+RewriteCond %{REQUEST_FILENAME} !\.php$
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Protect sensitive files
+<FilesMatch "\.(sql|log|env)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Disable directory browsing
+Options -Indexes
+
+# PHP Settings (if using Apache mod_php)
+php_value upload_max_filesize 5M
+php_value post_max_size 5M
+php_value max_execution_time 300
+
